@@ -7,10 +7,10 @@ interface Tag {
 
 export const TagSelector: FC = () => {
   const SUGGESTION_COUNT = 3;
-  const [typed, setTyped] = useState("");
+  const [typedValue, setTypedValue] = useState("");
   const [suggestionList, setSuggestionList] = useState([]);
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const updateTypedValue = (event: ChangeEvent<HTMLInputElement>) => {
     if (event.target == null) {
       return;
     }
@@ -19,12 +19,12 @@ export const TagSelector: FC = () => {
   }
 
   useEffect(() => {
-    if (typed.length == 0) return setSuggestionList([]);
+    if (typedValue.length == 0) return setSuggestionList([]);
 
     const controller = new AbortController();
     const fetchData = async () => {
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/taxonomies?size=${SUGGESTION_COUNT}&name=${typed}`);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/taxonomies?size=${SUGGESTION_COUNT}&name=${typedValue}`);
       const data = await response.json();
 
       setSuggestionList(data);
@@ -35,11 +35,11 @@ export const TagSelector: FC = () => {
     return () => {
       clearTimeout(timeoutId);
     }
-  }, [typed]);
+  }, [typedValue]);
 
   return (
     <div>
-      <input type="text" onChange={handleChange} />
+      <input type="text" onChange={updateTypedValue} />
       <ol>
         {suggestionList.map((tag: Tag) => <li key={tag.id}>{tag.name}</li>)}
       </ol>
