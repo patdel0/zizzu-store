@@ -1,0 +1,61 @@
+import { useEffect, useState, type ChangeEvent } from "react";
+
+export interface Tag {
+  id: number;
+  name: string;
+}
+
+export const useTagSelector = () => {
+  const SUGGESTION_COUNT = 3;
+  const [suggestionList, setSuggestionList] = useState<Tag[]>([]);
+  const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
+  const [typedValue, setTypedValue] = useState("");
+
+  useEffect(() => {
+    if (typedValue.length == 0) return setSuggestionList([]);
+
+    const fetchData = async () => {
+
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/taxonomies?size=${SUGGESTION_COUNT}&name=${typedValue}`);
+      const data = await response.json();
+
+      setSuggestionList(data);
+    }
+
+    const timeoutId = setTimeout(fetchData, 300);
+
+    return () => {
+      clearTimeout(timeoutId);
+    }
+  }, [typedValue]);
+
+  const createTag = async () => {
+    const csrfToken = await cookieStore.get('XSRF-TOKEN');
+
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/taxonomies`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-XSRF-TOKEN': csrfToken.value }),
+      },
+      body: JSON.stringify({ name: typedValue }),
+    });
+    const data = await response.json();
+
+    setSelectedTags(current => [...current, data]);
+  }
+
+  const updateTypedValue = (event: ChangeEvent<HTMLInputElement>) => {
+    if (event.target == null) {
+      return;
+    }
+
+    setTypedValue(event.target.value);
+  }
+
+
+  const isNewTagRequired = suggestionList.length === 0 && typedValue.length > 0;
+
+  return { suggestionList, createTag, typedValue, updateTypedValue, isNewTagRequired, selectedTags };
+}

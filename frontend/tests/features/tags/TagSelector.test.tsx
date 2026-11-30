@@ -11,7 +11,7 @@ const tags = [
   { id: 2, name: 'lin0' },
 ];
 
-describe('feature: add tags', () => {
+describe('TagSelector', () => {
   beforeEach(() => {
     server.use(
       http.get(`${import.meta.env.VITE_API_URL}/taxonomies`, ({ request }) => {
@@ -25,8 +25,22 @@ describe('feature: add tags', () => {
     render(<TagSelector />);
   });
 
-  it('renders the tag input field', () => {
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
+  describe('feature: provide tag suggestions', () => {
+    it('narrows the suggestions as the admin types', async () => {
+      const user = userEvent.setup();
+      const textbox = screen.getByRole('textbox');
+      const suggestions = within(screen.getByRole('list'));
+
+      expect(suggestions.queryAllByRole('listitem')).toHaveLength(0);
+
+      await user.type(textbox, 'Lin');
+
+      await waitFor(() => {
+        const items = suggestions.getAllByRole('listitem');
+        expect(items).toHaveLength(1);
+        expect(items[0]).toHaveTextContent('lin0');
+      });
+    });
   });
 
   it('narrows the suggestions as the admin types', async () => {
