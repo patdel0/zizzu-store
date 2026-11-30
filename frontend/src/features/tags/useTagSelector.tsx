@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type MouseEvent } from "react";
 
 export interface Tag {
   id: number;
@@ -54,8 +54,19 @@ export const useTagSelector = () => {
     setTypedValue(event.target.value);
   }
 
+  const selectTag = (tag: Tag) => {
+    setSelectedTags(current => [...current, tag])
+  }
 
   const isNewTagRequired = suggestionList.length === 0 && typedValue.length > 0;
 
-  return { suggestionList, createTag, typedValue, updateTypedValue, isNewTagRequired, selectedTags };
+  return {
+    createTag,
+    isNewTagRequired,
+    selectTag,
+    selectedTags,
+    suggestionList,
+    typedValue,
+    updateTypedValue,
+  };
 }

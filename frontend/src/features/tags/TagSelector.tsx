@@ -3,14 +3,32 @@ import { type FC } from "react";
 import { useTagSelector } from "./useTagSelector";
 
 export const TagSelector: FC = () => {
-  const { updateTypedValue, suggestionList, createTag, typedValue, isNewTagRequired, selectedTags } = useTagSelector();
+  const {
+    createTag,
+    isNewTagRequired,
+    selectTag,
+    selectedTags,
+    suggestionList,
+    typedValue,
+    updateTypedValue,
+  } = useTagSelector();
 
   return (
     <div>
       <input type="text" onChange={updateTypedValue} />
       <ol aria-label="Tag suggestions">
-        {isNewTagRequired && <button type="button" onClick={createTag}>Create {typedValue} tag</button>}
-        {suggestionList.map((tag) => <li key={tag.id}>{tag.name}</li>)}
+        {suggestionList.map((tag) => (
+          <li>
+            <button type="button" onClick={() => selectTag(tag)} key={tag.id}>{tag.name}</button>
+          </li>
+        ))}
+
+        {!isSearching && <li>
+          <button type="button"
+            aria-label="Create tag"
+            onClick={createTag}
+          >Create "{typedValue}" tag</button>
+        </li>}
       </ol>
 
       <ul aria-label="Selected tags">

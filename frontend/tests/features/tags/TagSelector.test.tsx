@@ -31,12 +31,12 @@ describe('TagSelector', () => {
       const textbox = screen.getByRole('textbox');
       const suggestions = within(screen.getByRole('list', { name: 'Tag suggestions' }));
 
-      expect(suggestions.queryAllByRole('listitem')).toHaveLength(0);
+      expect(suggestions.queryAllByRole('button')).toHaveLength(0);
 
-      await user.type(textbox, 'Lin');
+      await user.type(textbox, 'lin');
 
       await waitFor(() => {
-        const items = suggestions.getAllByRole('listitem');
+        const items = suggestions.getAllByRole('button');
         expect(items).toHaveLength(1);
         expect(items[0]).toHaveTextContent('lin0');
       });
@@ -44,6 +44,24 @@ describe('TagSelector', () => {
   });
 
   describe('feature: add tags', () => {
+    describe('the typed tag exists in suggestion list', () => {
+      it('adds the selected tag to the list', async () => {
+        const user = userEvent.setup();
+        const textbox = screen.getByRole('textbox');
+        const suggestions = within(screen.getByRole('list', { name: 'Tag suggestions' }));
+
+
+        await user.type(textbox, 'Lin');
+
+        const selectedTag = await suggestions.findByText('lin0');
+        await user.click(selectedTag);
+
+        const selectedTags = within(screen.getByRole('list', { name: 'Selected tags' }));
+        const addedTag = await selectedTags.findByText('lin0');
+        expect(addedTag).toBeInTheDocument();
+      });
+    });
+
     describe('the typed tag does not exist yet', () => {
       it('adds the newly created tag to the selected list', async () => {
         server.use(
