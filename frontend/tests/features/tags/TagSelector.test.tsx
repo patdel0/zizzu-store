@@ -29,7 +29,7 @@ describe('TagSelector', () => {
     it('narrows the suggestions as the admin types', async () => {
       const user = userEvent.setup();
       const textbox = screen.getByRole('textbox');
-      const suggestions = within(screen.getByRole('list'));
+      const suggestions = within(screen.getByRole('list', { name: 'Tag suggestions' }));
 
       expect(suggestions.queryAllByRole('listitem')).toHaveLength(0);
 
@@ -43,19 +43,28 @@ describe('TagSelector', () => {
     });
   });
 
-  it('narrows the suggestions as the admin types', async () => {
-    const user = userEvent.setup();
-    const textbox = screen.getByRole('textbox');
-    const suggestions = within(screen.getByRole('list'));
+  describe('feature: add tags', () => {
+    describe('the typed tag does not exist yet', () => {
+      it('adds the newly created tag to the selected list', async () => {
+        server.use(
+          http.post(`${import.meta.env.VITE_API_URL}/taxonomies`, async ({ request }) => {
+            const body = await request.json() as { name: string };
+            return HttpResponse.json({ id: 3, name: body.name }, { status: 201 });
+          }),
+        );
 
-    expect(suggestions.queryAllByRole('listitem')).toHaveLength(0);
+        const user = userEvent.setup();
+        const textbox = screen.getByRole('textbox');
 
-    await user.type(textbox, 'Lin');
+        await user.type(textbox, 'Lingerie');
 
-    await waitFor(() => {
-      const items = suggestions.getAllByRole('listitem');
-      expect(items).toHaveLength(1);
-      expect(items[0]).toHaveTextContent('lin0');
+        const addTagButton = screen.getByRole('button');
+        await user.click(addTagButton);
+
+        const selectedTags = within(screen.getByRole('list', { name: 'Selected tags' }));
+        const createdTag = await selectedTags.findByText('Lingerie');
+        expect(createdTag).toBeInTheDocument();
+      });
     });
   });
 });
