@@ -31,12 +31,12 @@ describe('TagSelector', () => {
       const textbox = screen.getByRole('textbox');
       const suggestions = within(screen.getByRole('list', { name: 'Tag suggestions' }));
 
-      expect(suggestions.queryAllByRole('listitem')).toHaveLength(0);
+      expect(suggestions.queryAllByRole('button')).toHaveLength(0);
 
       await user.type(textbox, 'Lin');
 
       await waitFor(() => {
-        const items = suggestions.getAllByRole('listitem');
+        const items = suggestions.getAllByRole('button');
         expect(items).toHaveLength(1);
         expect(items[0]).toHaveTextContent('lin0');
       });
