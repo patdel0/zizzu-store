@@ -30,7 +30,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class ProductController {
   @Autowired private ProductRepository productRepository;
   @Autowired private TaxonomyRepository taxonomyRepository;
-  @Autowired private ProductVariantRepository productVariantRepository;
 
   /** Creates a product and returns it with its location in the {@code Location} header. */
   @PostMapping
@@ -69,6 +68,7 @@ public class ProductController {
             p -> {
               p.setName(request.name());
               p.setDetails(request.details());
+              p.addVariant(null);
               if (request.taxonomyIds() != null) {
                 p.getTaxonomies().clear();
                 taxonomyRepository.findAllById(request.taxonomyIds()).forEach(p::addTaxonomy);

@@ -272,6 +272,10 @@ public class ProductControllerTest {
 
   @Nested
   class ListVariants {
+    Integer productId;
+    EntityExchangeResult<ProductResponse> productCreated;
+    Taxonomy savedTaxonomy;
+
     @BeforeEach
     void setUp() {
       Taxonomy taxonomy = new Taxonomy();
@@ -283,7 +287,8 @@ public class ProductControllerTest {
               new ProductVariantRequest(11.40, 2, "Red", "Medium"),
               new ProductVariantRequest(45.89, 11, "Nude", "Small")
       );
-      EntityExchangeResult<ProductResponse> productCreated = createProduct("Victoria Secrets", "Lingerie", List.of(savedTaxonomy.getId()), variants);
+      productCreated = createProduct("Victoria Secrets", "Lingerie", List.of(savedTaxonomy.getId()), variants);
+      productId = productCreated.getResponseBody().id();
 
     }
     @Test
@@ -300,6 +305,22 @@ public class ProductControllerTest {
 
       assertEquals(3, variants.size());
       assertEquals(variants.size(),response.get(0).productVariants().size());
+    }
+
+    @Test
+    void shouldUpdateVariant() {
+      EntityExchangeResult<ProductResponse> updatedProduct =
+              client
+                      .put()
+                      .uri("/products/" + productId)
+                      .header("Content-Type", "application/json")
+                      .body(new ProductRequest("Victoria Secrets", "Lingerie", null, null))
+                      .exchange()
+                      .returnResult(ProductResponse.class);
+
+      assertEquals(productId, 1);
+      assertEquals(updatedProduct.getResponseBody(), productCreated.getResponseBody());
+
     }
   }
 }
