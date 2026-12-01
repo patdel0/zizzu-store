@@ -5,7 +5,7 @@ import { useTagSelector } from "./useTagSelector";
 export const TagSelector: FC = () => {
   const {
     createTag,
-    isNewTagRequired,
+    isSearching,
     selectTag,
     selectedTags,
     suggestionList,

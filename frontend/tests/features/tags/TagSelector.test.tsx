@@ -37,7 +37,8 @@ describe('TagSelector', () => {
 
       await waitFor(() => {
         const items = suggestions.getAllByRole('button');
-        expect(items).toHaveLength(1);
+
+        expect(items).toHaveLength(2); // accounts for the "create tag"  button
         expect(items[0]).toHaveTextContent('lin0');
       });
     });
@@ -76,7 +77,7 @@ describe('TagSelector', () => {
 
         await user.type(textbox, 'Lingerie');
 
-        const addTagButton = screen.getByRole('button');
+        const addTagButton = await screen.findByRole('button', { name: 'Create tag' });
         await user.click(addTagButton);
 
         const selectedTags = within(screen.getByRole('list', { name: 'Selected tags' }));
