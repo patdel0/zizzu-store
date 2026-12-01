@@ -6,7 +6,6 @@ import com.zizzu.products.dto.ProductVariantRequest;
 import com.zizzu.taxonomies.TaxonomyRepository;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -30,32 +29,23 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class ProductController {
   @Autowired private ProductRepository productRepository;
   @Autowired private TaxonomyRepository taxonomyRepository;
+  private final ProductService productService;
+
+  public ProductController(ProductService productService) {
+    this.productService = productService;
+  }
 
   /** Creates a product and returns it with its location in the {@code Location} header. */
   @PostMapping
-  public @ResponseBody ResponseEntity<ProductResponse> addNewProduct(
+  public @ResponseBody ResponseEntity<ProductResponse> create(
       @Valid @RequestBody ProductRequest request) {
-    Product product = new Product();
-    product.setName(request.name());
-    product.setDetails(request.details());
-    for (ProductVariantRequest variantRequest : request.variants()) {
-      ProductVariant variant = new ProductVariant();
-      variant.setPrice(variantRequest.price());
-      variant.setQuantity(variantRequest.quantity());
-      variant.setSize(variantRequest.size());
-      variant.setColor(variantRequest.color());
-      product.addVariant(variant);
-    }
-    if (request.taxonomyIds() != null) {
-      taxonomyRepository.findAllById(request.taxonomyIds()).forEach(product::addTaxonomy);
-    }
-    Product saved = productRepository.save(product);
+    Product product = productService.create(request);
     URI location =
         ServletUriComponentsBuilder.fromCurrentRequest()
             .path("/{id}")
-            .buildAndExpand(saved.getId())
+            .buildAndExpand(product.getId())
             .toUri();
-    return ResponseEntity.created(location).body(ProductResponse.from(saved));
+    return ResponseEntity.created(location).body(ProductResponse.from(product));
   }
 
   /** Updates the product with the given id, or returns 404 if it does not exist. */
@@ -65,15 +55,23 @@ public class ProductController {
     Optional<Product> existing = productRepository.findById(id);
     return existing
         .map(
-            p -> {
-              p.setName(request.name());
-              p.setDetails(request.details());
-              p.addVariant(null);
-              if (request.taxonomyIds() != null) {
-                p.getTaxonomies().clear();
-                taxonomyRepository.findAllById(request.taxonomyIds()).forEach(p::addTaxonomy);
+            product -> {
+              product.setName(request.name());
+              product.setDetails(request.details());
+              product.getVariants().clear();
+              for (ProductVariantRequest variantRequest : request.variants()) {
+                ProductVariant variant = new ProductVariant();
+                variant.setPrice(variantRequest.price());
+                variant.setQuantity(variantRequest.quantity());
+                variant.setSize(variantRequest.size());
+                variant.setColor(variantRequest.color());
+                product.addVariant(variant);
               }
-              return ResponseEntity.ok(ProductResponse.from(productRepository.save(p)));
+              if (request.taxonomyIds() != null) {
+                product.getTaxonomies().clear();
+                taxonomyRepository.findAllById(request.taxonomyIds()).forEach(product::addTaxonomy);
+              }
+              return ResponseEntity.ok(ProductResponse.from(productRepository.save(product)));
             })
         .orElseGet(() -> ResponseEntity.notFound().build());
   }

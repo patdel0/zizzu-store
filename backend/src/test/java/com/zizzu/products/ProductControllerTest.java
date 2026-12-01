@@ -274,7 +274,6 @@ public class ProductControllerTest {
   class ListVariants {
     Integer productId;
     EntityExchangeResult<ProductResponse> productCreated;
-    Taxonomy savedTaxonomy;
 
     @BeforeEach
     void setUp() {
@@ -314,13 +313,13 @@ public class ProductControllerTest {
                       .put()
                       .uri("/products/" + productId)
                       .header("Content-Type", "application/json")
-                      .body(new ProductRequest("Victoria Secrets", "Lingerie", null, null))
+                      .body(new ProductRequest("Victoria Secrets", "Lingerie", null, List.of()))
                       .exchange()
                       .returnResult(ProductResponse.class);
 
       assertEquals(productId, 1);
-      assertEquals(updatedProduct.getResponseBody(), productCreated.getResponseBody());
+      assertEquals(List.of().size(), updatedProduct.getResponseBody().productVariants().size());
 
     }
   }
-}
+} 
