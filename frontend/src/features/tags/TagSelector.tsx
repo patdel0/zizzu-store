@@ -32,7 +32,12 @@ export const TagSelector: FC = () => {
       </ol>
 
       <ul aria-label="Selected tags">
-        {selectedTags.map(tag => <li key={tag.id}>{tag.name}</li>)}
+        {selectedTags.map(tag =>
+          <li key={tag.id}>
+            <input type="hidden" value={tag.id} name="taxonomyIds" />
+            {tag.name}
+          </li>
+        )}
       </ul>
     </div>
   )

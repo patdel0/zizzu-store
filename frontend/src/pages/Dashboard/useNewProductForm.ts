@@ -9,7 +9,12 @@ export const useNewProductForm = (): ProductFormHook => {
   const [status, setStatus] = useState('');
 
   async function handleSubmit(formData: FormData): Promise<void> {
-    const data = Object.fromEntries(formData);
+    const data = {
+      ...Object.fromEntries(formData),
+      taxonomyIds: formData.getAll('taxonomyIds').map(Number)
+    };
+
+    console.log(data);
     const csrfToken = await cookieStore.get('XSRF-TOKEN');
 
     try {
