@@ -26,11 +26,9 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mysql.MySQLContainer;
 
 @SpringBootTest
-@Testcontainers
 @WithMockUser(authorities = "write")
 public class ProductControllerTest {
 
@@ -73,7 +71,12 @@ public class ProductControllerTest {
         .returnResult(ProductResponse.class);
   }
 
-  @ServiceConnection static MySQLContainer mySQLContainer = new MySQLContainer("mysql:latest");
+  @ServiceConnection
+  private static final MySQLContainer MYSQL = new MySQLContainer("mysql:latest").withReuse(true);
+
+  static {
+    MYSQL.start();
+  }
 
   @BeforeEach
   public void setUp() {
@@ -86,6 +89,7 @@ public class ProductControllerTest {
     client = RestTestClient.bindTo(mvc).build();
 
     productRepository.deleteAll();
+    taxonomyRepository.deleteAll();
   }
 
   @Test

@@ -7,6 +7,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+import com.zizzu.products.ProductRepository;
 import com.zizzu.taxonomies.dto.TaxonomyRequest;
 import com.zizzu.taxonomies.dto.TaxonomyResponse;
 import java.util.List;
@@ -25,16 +26,24 @@ import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mysql.MySQLContainer;
 
 @SpringBootTest
-@Testcontainers
 @WithMockUser(authorities = "write")
 public class TaxonomyControllerTest {
+
+  @ServiceConnection
+  private static final MySQLContainer MYSQL = new MySQLContainer("mysql:latest").withReuse(true);
+
+  static {
+    MYSQL.start();
+  }
+
   private RestTestClient client;
 
   @Autowired private WebApplicationContext context;
+
+  @Autowired private ProductRepository productRepository;
 
   @Autowired private TaxonomyRepository taxonomyRepository;
 
@@ -48,8 +57,6 @@ public class TaxonomyControllerTest {
         .returnResult(TaxonomyResponse.class);
   }
 
-  @ServiceConnection static MySQLContainer mySQLContainer = new MySQLContainer("mysql:latest");
-
   @BeforeEach
   public void setUp() {
     MockMvc mvc =
@@ -60,6 +67,7 @@ public class TaxonomyControllerTest {
 
     client = RestTestClient.bindTo(mvc).build();
 
+    productRepository.deleteAll();
     taxonomyRepository.deleteAll();
   }
 
