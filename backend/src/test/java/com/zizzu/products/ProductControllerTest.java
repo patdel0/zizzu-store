@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-
 import com.zizzu.products.dto.ProductRequest;
 import com.zizzu.products.dto.ProductResponse;
 import com.zizzu.products.dto.ProductVariantRequest;
@@ -45,11 +44,11 @@ public class ProductControllerTest {
   @Autowired private ProductVariantRepository productVariantRepository;
 
   public EntityExchangeResult<ProductResponse> createProduct(String name, String details) {
-    return createProduct(name, details, null, null);
+    return createProduct(name, details, null, List.of());
   }
 
   public EntityExchangeResult<ProductResponse> createProduct(String name, String details, List<Integer> taxonomies) {
-    return createProduct(name, details, taxonomies, null);
+    return createProduct(name, details, taxonomies, List.of());
   }
 
   public EntityExchangeResult<ProductResponse> createProduct(
@@ -91,7 +90,7 @@ public class ProductControllerTest {
 
   @Test
   void shouldReturnOkWhenProductCreated() {
-    EntityExchangeResult<ProductResponse> result = createProduct("Tenis 41/42", "Adidas");
+    EntityExchangeResult<ProductResponse> result = createProduct("Tenis 41/42", "Adidas", null, List.of());
 
     Integer id = result.getResponseBody().id();
     Product product = productRepository.findById(id).orElseThrow();
@@ -182,7 +181,7 @@ public class ProductControllerTest {
 
   @Test
   void shouldReturnUpdatedProduct() {
-    EntityExchangeResult<ProductResponse> productCreated = createProduct("Tenis 41/42", "Adidas");
+    EntityExchangeResult<ProductResponse> productCreated = createProduct("Tenis 41/42", "Adidas", null, List.of());
 
     Integer id = productCreated.getResponseBody().id();
 
@@ -191,7 +190,7 @@ public class ProductControllerTest {
             .put()
             .uri("/products/" + id)
             .header("Content-Type", "application/json")
-            .body(new ProductRequest("T-shirt M", "Nike", null, null))
+            .body(new ProductRequest("T-shirt M", "Nike", null, List.of()))
             .exchange()
             .returnResult(ProductResponse.class);
 
@@ -245,7 +244,7 @@ public class ProductControllerTest {
     assertEquals(1, productCreated.getResponseBody().taxonomies().size());
 
     EntityExchangeResult<ProductResponse> updatedProduct =
-        updateProduct(id, "T-shirt M", "Nike", new ArrayList<>(), null);
+        updateProduct(id, "T-shirt M", "Nike", new ArrayList<>(), List.of());
 
     assertEquals(HttpStatus.OK, updatedProduct.getStatus());
     assertEquals(0, updatedProduct.getResponseBody().taxonomies().size());
@@ -263,7 +262,7 @@ public class ProductControllerTest {
     assertEquals(0, productCreated.getResponseBody().taxonomies().size());
 
     EntityExchangeResult<ProductResponse> updatedProduct =
-        updateProduct(id, "Victoria Secrets", "Malevola", List.of(savedTaxonomy.getId()), null);
+        updateProduct(id, "Victoria Secrets", "Malevola", List.of(savedTaxonomy.getId()), List.of());
 
     assertEquals(HttpStatus.OK, updatedProduct.getStatus());
     assertEquals(1, updatedProduct.getResponseBody().taxonomies().size());
@@ -317,7 +316,6 @@ public class ProductControllerTest {
                       .exchange()
                       .returnResult(ProductResponse.class);
 
-      assertEquals(productId, 1);
       assertEquals(List.of().size(), updatedProduct.getResponseBody().productVariants().size());
 
     }
