@@ -9,17 +9,19 @@ export const useTagSelector = () => {
   const SUGGESTION_COUNT = 3;
   const [suggestionList, setSuggestionList] = useState<Tag[]>([]);
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
+  const [isSearching, setIsSearching] = useState<boolean>(true);
   const [typedValue, setTypedValue] = useState("");
 
   useEffect(() => {
     if (typedValue.length == 0) return setSuggestionList([]);
 
+    setIsSearching(true);
     const fetchData = async () => {
-
       const response = await fetch(`${import.meta.env.VITE_API_URL}/taxonomies?size=${SUGGESTION_COUNT}&name=${typedValue}`);
       const data = await response.json();
 
       setSuggestionList(data);
+      setIsSearching(false);
     }
 
     const timeoutId = setTimeout(fetchData, 300);
@@ -58,11 +60,10 @@ export const useTagSelector = () => {
     setSelectedTags(current => [...current, tag])
   }
 
-  const isNewTagRequired = suggestionList.length === 0 && typedValue.length > 0;
 
   return {
     createTag,
-    isNewTagRequired,
+    isSearching,
     selectTag,
     selectedTags,
     suggestionList,

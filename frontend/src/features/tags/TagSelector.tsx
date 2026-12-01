@@ -5,7 +5,7 @@ import { useTagSelector } from "./useTagSelector";
 export const TagSelector: FC = () => {
   const {
     createTag,
-    isNewTagRequired,
+    isSearching,
     selectTag,
     selectedTags,
     suggestionList,
@@ -17,8 +17,17 @@ export const TagSelector: FC = () => {
     <div>
       <input type="text" onChange={updateTypedValue} />
       <ol aria-label="Tag suggestions">
-        {isNewTagRequired && <button type="button" onClick={createTag}>Create {typedValue} tag</button>}
-        {suggestionList.map((tag) => <button type="button" onClick={() => selectTag(tag)} key={tag.id}>{tag.name}</button>)}
+        {suggestionList.map((tag) => (
+          <li>
+            <button type="button" onClick={() => selectTag(tag)} key={tag.id}>"{tag.name}"</button>
+          </li>
+        ))}
+
+        {!isSearching && <li>
+          <button type="button"
+            aria-label="Create tag"
+            onClick={createTag}
+          >Create {typedValue} tag</button></li>}
       </ol>
 
       <ul aria-label="Selected tags">
