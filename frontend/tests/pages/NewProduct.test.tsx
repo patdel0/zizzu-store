@@ -62,6 +62,7 @@ describe('feature: add a product', () => {
         expect(responseBody).toStrictEqual({
           name: 'Hoodie',
           details: 'Keeps you warm',
+          taxonomyIds: [],
         });
       });
 
