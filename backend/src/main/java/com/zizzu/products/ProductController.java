@@ -2,7 +2,6 @@ package com.zizzu.products;
 
 import com.zizzu.products.dto.ProductRequest;
 import com.zizzu.products.dto.ProductResponse;
-import com.zizzu.products.dto.ProductVariantRequest;
 import com.zizzu.taxonomies.TaxonomyRepository;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -23,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-/** REST endpoints for creating, reading, updating and deleting products. */
+/** REST endpoints for POST PUT DELETE GET methods. */
 @Controller
 @RequestMapping(path = "/products")
 public class ProductController {
@@ -31,11 +30,12 @@ public class ProductController {
   @Autowired private TaxonomyRepository taxonomyRepository;
   private final ProductService productService;
 
+  /** Inject the productService to be used by the endpoints. */
   public ProductController(ProductService productService) {
     this.productService = productService;
   }
 
-  /** Creates a product and returns it with its location in the {@code Location} header. */
+  /** Request product creation, and returns with its location in the {@code Location} header. */
   @PostMapping
   public @ResponseBody ResponseEntity<ProductResponse> create(
       @Valid @RequestBody ProductRequest request) {
@@ -48,32 +48,12 @@ public class ProductController {
     return ResponseEntity.created(location).body(ProductResponse.from(product));
   }
 
-  /** Updates the product with the given id, or returns 404 if it does not exist. */
+  /** Request product update with the given id, or returns 404 if it does not exist. */
   @PutMapping(path = "/{id}")
-  public @ResponseBody ResponseEntity<ProductResponse> updateProduct(
+  public @ResponseBody ResponseEntity<ProductResponse> update(
       @PathVariable Integer id, @Valid @RequestBody ProductRequest request) {
-    Optional<Product> existing = productRepository.findById(id);
-    return existing
-        .map(
-            product -> {
-              product.setName(request.name());
-              product.setDetails(request.details());
-              product.getVariants().clear();
-              for (ProductVariantRequest variantRequest : request.variants()) {
-                ProductVariant variant = new ProductVariant();
-                variant.setPrice(variantRequest.price());
-                variant.setQuantity(variantRequest.quantity());
-                variant.setSize(variantRequest.size());
-                variant.setColor(variantRequest.color());
-                product.addVariant(variant);
-              }
-              if (request.taxonomyIds() != null) {
-                product.getTaxonomies().clear();
-                taxonomyRepository.findAllById(request.taxonomyIds()).forEach(product::addTaxonomy);
-              }
-              return ResponseEntity.ok(ProductResponse.from(productRepository.save(product)));
-            })
-        .orElseGet(() -> ResponseEntity.notFound().build());
+    Optional<ProductResponse> product = productService.update(id, request);
+    return ResponseEntity.of(product);
   }
 
   /** Deletes the product with the given id. */
