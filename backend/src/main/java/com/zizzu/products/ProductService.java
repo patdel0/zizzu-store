@@ -1,41 +1,74 @@
 package com.zizzu.products;
 
 import com.zizzu.products.dto.ProductRequest;
+import com.zizzu.products.dto.ProductResponse;
 import com.zizzu.products.dto.ProductVariantRequest;
 import com.zizzu.taxonomies.TaxonomyRepository;
 import jakarta.validation.Valid;
-
+import java.util.Optional;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseBody;
 
-
+/** CRUD operations to be used by REST Endpoints. */
 @Service
 public class ProductService {
 
-     private final ProductRepository productRepository;
-     private final TaxonomyRepository taxonomyRepository;
+  private final ProductRepository productRepository;
+  private final TaxonomyRepository taxonomyRepository;
 
-    public ProductService(ProductRepository productRepository, TaxonomyRepository taxonomyRepository) {
-        this.productRepository = productRepository;
-        this.taxonomyRepository = taxonomyRepository;
+  /** Inject both Product and Taxonomies repositories to be used on CRUD Operations. */
+  public ProductService(
+      ProductRepository productRepository, TaxonomyRepository taxonomyRepository) {
+    this.productRepository = productRepository;
+    this.taxonomyRepository = taxonomyRepository;
+  }
+
+  /** Product creation coupled with Variants. */
+  public Product create(@Valid @RequestBody ProductRequest request) {
+    Product product = new Product();
+    product.setName(request.name());
+    product.setDetails(request.details());
+    for (ProductVariantRequest variantRequest : request.variants()) {
+      ProductVariant variant = new ProductVariant();
+      variant.setPrice(variantRequest.price());
+      variant.setQuantity(variantRequest.quantity());
+      variant.setSize(variantRequest.size());
+      variant.setColor(variantRequest.color());
+      product.addVariant(variant);
     }
+    if (request.taxonomyIds() != null) {
+      taxonomyRepository.findAllById(request.taxonomyIds()).forEach(product::addTaxonomy);
+    }
+    return productRepository.save(product);
+  }
 
-    public Product create(@Valid @RequestBody ProductRequest request) {
-        Product product = new Product();
-        product.setName(request.name());
-        product.setDetails(request.details());
-        for (ProductVariantRequest variantRequest : request.variants()) {
+  /**
+   * Product update, where the entity is treated as a whole and will be updated accordingly. An
+   * empty list of Variants, will result in a product with no variants.
+   */
+  public @ResponseBody Optional<ProductResponse> update(
+      @PathVariable Integer id, @Valid @RequestBody ProductRequest request) {
+    Optional<Product> existing = productRepository.findById(id);
+    return existing.map(
+        product -> {
+          product.setName(request.name());
+          product.setDetails(request.details());
+          product.getVariants().clear();
+          for (ProductVariantRequest variantRequest : request.variants()) {
             ProductVariant variant = new ProductVariant();
             variant.setPrice(variantRequest.price());
             variant.setQuantity(variantRequest.quantity());
             variant.setSize(variantRequest.size());
             variant.setColor(variantRequest.color());
             product.addVariant(variant);
-        }
-        if(request.taxonomyIds() != null) {
+          }
+          if (request.taxonomyIds() != null) {
+            product.getTaxonomies().clear();
             taxonomyRepository.findAllById(request.taxonomyIds()).forEach(product::addTaxonomy);
-        }
-        return productRepository.save(product);
-    }
-
+          }
+          return ProductResponse.from(productRepository.save(product));
+        });
+  }
 }
