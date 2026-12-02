@@ -31,15 +31,17 @@ public class ProductController {
   @Autowired private TaxonomyRepository taxonomyRepository;
   private final ProductService productService;
 
+  /** Injects the service to handle CRUD operations. */
   public ProductController(ProductService productService) {
     this.productService = productService;
   }
 
-  /** Creates a product and returns it with its location in the {@code Location} header. */
+  /** Request product creation and returns it with its location in the {@code Location} header. */
   @PostMapping
   public @ResponseBody ResponseEntity<ProductResponse> create(
       @Valid @RequestBody ProductRequest request) {
     Product product = productService.create(request);
+
     URI location =
         ServletUriComponentsBuilder.fromCurrentRequest()
             .path("/{id}")
