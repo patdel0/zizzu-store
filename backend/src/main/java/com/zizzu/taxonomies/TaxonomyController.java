@@ -6,9 +6,12 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -37,7 +40,14 @@ public class TaxonomyController {
     Taxonomy t = new Taxonomy();
     t.setName(taxonomyRequest.name());
 
-    Taxonomy saved = taxonomyRepository.save(t);
+    Taxonomy saved;
+    try {
+      saved = taxonomyRepository.save(t);
+    } catch (DataIntegrityViolationException e) {
+      System.out.println(e);
+      return ResponseEntity.status(HttpStatus.CONFLICT).build();
+    }
+
     URI location =
         ServletUriComponentsBuilder.fromCurrentRequest()
             .path("/{id}")
@@ -89,6 +99,7 @@ public class TaxonomyController {
     Page<Taxonomy> results = taxonomyRepository.findAll(pageable);
 
     if (name != null) {
+      pageable = PageRequest.of(page, size, Sort.by("name"));
       results = taxonomyRepository.findByNameContainingIgnoreCase(name, pageable);
     }
 
