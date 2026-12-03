@@ -60,14 +60,18 @@ public class TaxonomyController {
   @PutMapping(path = "/{id}")
   public @ResponseBody ResponseEntity<TaxonomyResponse> updateTaxonomy(
       @PathVariable Integer id, @Valid @RequestBody TaxonomyRequest taxonomyRequest) {
-    Optional<Taxonomy> existing = taxonomyRepository.findById(id);
-    return existing
-        .map(
-            t -> {
-              t.setName(taxonomyRequest.name());
-              return ResponseEntity.ok(TaxonomyResponse.from(taxonomyRepository.save(t)));
-            })
-        .orElseGet(() -> ResponseEntity.notFound().build());
+    Taxonomy foundTaxonomy = taxonomyRepository.findById(id).orElse(null);
+    if (foundTaxonomy == null) {
+      return ResponseEntity.notFound().build();
+    }
+
+    try {
+      foundTaxonomy.setName(taxonomyRequest.name());
+      Taxonomy saved = taxonomyRepository.save(foundTaxonomy);
+      return ResponseEntity.ok(TaxonomyResponse.from(saved));
+    } catch (DataIntegrityViolationException e) {
+      return ResponseEntity.status(HttpStatus.CONFLICT).build();
+    }
   }
 
   /** Deletes the taxonomy with the given ID and returns a status message. */
