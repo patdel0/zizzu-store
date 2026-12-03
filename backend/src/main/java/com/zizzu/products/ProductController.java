@@ -77,16 +77,10 @@ public class ProductController {
 
   /** Returns products by taxonomy when specified, or one zero-based page of all products. */
   @GetMapping
-  public @ResponseBody Iterable<ProductResponse> getAllProducts(
+  public @ResponseBody Iterable<ProductResponse> getAll(
       @RequestParam(required = false) Integer taxonomyName,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "10") int size) {
-    if (taxonomyName != null) {
-      return productRepository.findByTaxonomiesId(taxonomyName).stream()
-          .map(ProductResponse::from)
-          .toList();
-    }
-    Pageable pageable = PageRequest.of(page, size);
-    return productRepository.findAll(pageable).stream().map(ProductResponse::from).toList();
+  return productService.getAll(taxonomyName, page, size);
   }
 }

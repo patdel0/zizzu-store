@@ -6,9 +6,12 @@ import com.zizzu.products.dto.ProductVariantRequest;
 import com.zizzu.taxonomies.TaxonomyRepository;
 import jakarta.validation.Valid;
 import java.util.Optional;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 /** CRUD operations to be used by REST Endpoints. */
@@ -70,5 +73,17 @@ public class ProductService {
           }
           return ProductResponse.from(productRepository.save(product));
         });
+  }
+  public @ResponseBody Iterable<ProductResponse> getAll(
+ Integer taxonomyName,
+ int page,
+ int size) {
+    if (taxonomyName != null) {
+      return productRepository.findByTaxonomiesId(taxonomyName).stream()
+          .map(ProductResponse::from)
+          .toList();
+    }
+    Pageable pageable = PageRequest.of(page, size);
+    return productRepository.findAll(pageable).stream().map(ProductResponse::from).toList();
   }
 }
