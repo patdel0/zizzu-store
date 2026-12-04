@@ -46,7 +46,7 @@ describe('TagSelector', () => {
 
   describe('feature: add tags', () => {
     describe('the typed tag exists in suggestion list', () => {
-      it('adds the selected tag to the list', async () => {
+      it('adds the tag to the selected list', async () => {
         const user = userEvent.setup();
         const textbox = screen.getByRole('textbox');
         const suggestions = within(screen.getByRole('list', { name: 'Tag suggestions' }));
@@ -60,6 +60,27 @@ describe('TagSelector', () => {
         const selectedTags = within(screen.getByRole('list', { name: 'Selected tags' }));
         const addedTag = await selectedTags.findByText('lin0');
         expect(addedTag).toBeInTheDocument();
+      });
+
+      it('does not add the same tag if already in selected list', async () => {
+        const user = userEvent.setup();
+        const textbox = screen.getByRole('textbox');
+        const suggestions = within(screen.getByRole('list', { name: 'Tag suggestions' }));
+
+        await user.type(textbox, 'Lin');
+
+        const selectedTag = await suggestions.findByText('lin0');
+        await user.click(selectedTag);
+
+        const selectedTags = within(screen.getByRole('list', { name: 'Selected tags' }));
+        const selectedTagsBefore = selectedTags.getAllByRole('listitem').length;
+        const addedTag = await selectedTags.findByText('lin0');
+        expect(addedTag).toBeInTheDocument();
+        expect(selectedTagsBefore).toBe(1);
+
+        await user.click(selectedTag);
+        const selectedTagsAfter = selectedTags.getAllByRole('listitem').length;
+        expect(selectedTagsAfter).toBe(1);
       });
     });
 

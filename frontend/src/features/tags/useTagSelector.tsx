@@ -45,7 +45,7 @@ export const useTagSelector = () => {
     });
     const data = await response.json();
 
-    setSelectedTags(current => [...current, data]);
+    setSelectedTags(prev => [...prev, data]);
   }
 
   const updateTypedValue = (event: ChangeEvent<HTMLInputElement>) => {
@@ -56,8 +56,10 @@ export const useTagSelector = () => {
     setTypedValue(event.target.value);
   }
 
+  const hasTag = (list: Tag[], tag: Tag) => list.some((currentTag) => currentTag.id === tag.id);
+
   const selectTag = (tag: Tag) => {
-    setSelectedTags(current => [...current, tag])
+    setSelectedTags(prev => hasTag(prev, tag) ? prev : [...prev, tag]);
   }
 
 
