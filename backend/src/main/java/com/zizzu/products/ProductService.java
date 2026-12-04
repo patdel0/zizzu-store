@@ -8,10 +8,10 @@ import jakarta.validation.Valid;
 import java.util.Optional;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 /** CRUD operations to be used by REST Endpoints. */
@@ -74,10 +74,8 @@ public class ProductService {
           return ProductResponse.from(productRepository.save(product));
         });
   }
-  public @ResponseBody Iterable<ProductResponse> getAll(
- Integer taxonomyName,
- int page,
- int size) {
+
+  public @ResponseBody Iterable<ProductResponse> getAll(Integer taxonomyName, int page, int size) {
     if (taxonomyName != null) {
       return productRepository.findByTaxonomiesId(taxonomyName).stream()
           .map(ProductResponse::from)
@@ -85,5 +83,12 @@ public class ProductService {
     }
     Pageable pageable = PageRequest.of(page, size);
     return productRepository.findAll(pageable).stream().map(ProductResponse::from).toList();
+  }
+
+  public @ResponseBody ResponseEntity<ProductResponse> getById(@PathVariable Integer id) {
+    Optional<Product> existingProduct = productRepository.findById(id);
+    return existingProduct
+        .map(product -> ResponseEntity.ok(ProductResponse.from(product)))
+        .orElseGet(() -> ResponseEntity.notFound().build());
   }
 }

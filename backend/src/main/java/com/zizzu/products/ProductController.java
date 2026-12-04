@@ -7,8 +7,6 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -69,10 +67,7 @@ public class ProductController {
   /** Returns the product with the given id, or 404 if it does not exist. */
   @GetMapping(path = "/{id}")
   public @ResponseBody ResponseEntity<ProductResponse> getProduct(@PathVariable Integer id) {
-    Optional<Product> existing = productRepository.findById(id);
-    return existing
-        .map(product -> ResponseEntity.ok(ProductResponse.from(product)))
-        .orElseGet(() -> ResponseEntity.notFound().build());
+    return productService.getById(id);
   }
 
   /** Returns products by taxonomy when specified, or one zero-based page of all products. */
@@ -81,6 +76,6 @@ public class ProductController {
       @RequestParam(required = false) Integer taxonomyName,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "10") int size) {
-  return productService.getAll(taxonomyName, page, size);
+    return productService.getAll(taxonomyName, page, size);
   }
 }
