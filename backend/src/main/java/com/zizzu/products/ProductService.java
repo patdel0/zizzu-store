@@ -75,6 +75,7 @@ public class ProductService {
         });
   }
 
+  /** Fetch the entire Product list. */
   public @ResponseBody Iterable<ProductResponse> getAll(Integer taxonomyName, int page, int size) {
     if (taxonomyName != null) {
       return productRepository.findByTaxonomiesId(taxonomyName).stream()
@@ -85,6 +86,7 @@ public class ProductService {
     return productRepository.findAll(pageable).stream().map(ProductResponse::from).toList();
   }
 
+  /** Fetch the a single Product. */
   public @ResponseBody ResponseEntity<ProductResponse> getById(@PathVariable Integer id) {
     Optional<Product> existingProduct = productRepository.findById(id);
     return existingProduct
