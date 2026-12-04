@@ -1,6 +1,7 @@
 package com.zizzu.products;
 
 import com.zizzu.taxonomies.Taxonomy;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -8,7 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
@@ -19,6 +23,10 @@ public class Product {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private @Nullable Integer id;
 
+  private String name;
+  private String details;
+  private String sku;
+
   @ManyToMany
   @JoinTable(
       name = "product_taxonomy",
@@ -26,12 +34,17 @@ public class Product {
       inverseJoinColumns = @JoinColumn(name = "taxonomy_id"))
   private Set<Taxonomy> taxonomies = new HashSet<>();
 
-  private String name;
-  private String details;
-  private String sku;
+  @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+  private List<ProductVariant> variants = new ArrayList<>();
 
-  public Integer getId() {
-    return id;
+  public List<ProductVariant> getVariants() {
+    return variants;
+  }
+
+  /** Populates the child entity Variant to its parent Product. */
+  public void addVariant(ProductVariant variant) {
+    variants.add(variant);
+    variant.setProduct(this);
   }
 
   public String getName() {
@@ -50,6 +63,10 @@ public class Product {
     this.details = details;
   }
 
+  public Integer getId() {
+    return id;
+  }
+
   public String getSku() {
     return sku;
   }
@@ -66,11 +83,5 @@ public class Product {
   public void addTaxonomy(Taxonomy taxonomy) {
     taxonomies.add(taxonomy);
     taxonomy.getProducts().add(this);
-  }
-
-  /** Unlinks this product and the taxonomy on both sides of the relationship. */
-  public void removeTaxonomy(Taxonomy taxonomy) {
-    taxonomies.remove(taxonomy);
-    taxonomy.getProducts().remove(this);
   }
 }

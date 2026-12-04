@@ -7,11 +7,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import com.zizzu.products.dto.ProductRequest;
 import com.zizzu.products.dto.ProductResponse;
+import com.zizzu.products.dto.ProductVariantRequest;
 import com.zizzu.taxonomies.Taxonomy;
 import com.zizzu.taxonomies.TaxonomyRepository;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,11 +27,9 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mysql.MySQLContainer;
 
 @SpringBootTest
-@Testcontainers
 @WithMockUser(authorities = "write")
 public class ProductControllerTest {
 
@@ -40,33 +40,52 @@ public class ProductControllerTest {
 
   @Autowired private TaxonomyRepository taxonomyRepository;
 
+  @Autowired private ProductVariantRepository productVariantRepository;
+
   public EntityExchangeResult<ProductResponse> createProduct(String name, String details) {
-    return createProduct(name, details, null);
+    return createProduct(name, details, null, List.of());
   }
 
   public EntityExchangeResult<ProductResponse> createProduct(
-      String name, String details, List<Integer> taxonomyIds) {
+      String name, String details, List<Integer> taxonomies) {
+    return createProduct(name, details, taxonomies, List.of());
+  }
+
+  public EntityExchangeResult<ProductResponse> createProduct(
+      String name,
+      String details,
+      List<Integer> taxonomyIds,
+      List<ProductVariantRequest> variants) {
     return client
         .post()
         .uri("/products")
         .header("Content-Type", "application/json")
-        .body(new ProductRequest(name, details, taxonomyIds))
+        .body(new ProductRequest(name, details, taxonomyIds, variants))
         .exchange()
         .returnResult(ProductResponse.class);
   }
 
   public EntityExchangeResult<ProductResponse> updateProduct(
-      Integer id, String name, String details, List<Integer> taxonomyIds) {
+      Integer id,
+      String name,
+      String details,
+      List<Integer> taxonomyIds,
+      List<ProductVariantRequest> variants) {
     return client
         .put()
         .uri("/products/" + id)
         .header("Content-Type", "application/json")
-        .body(new ProductRequest(name, details, taxonomyIds))
+        .body(new ProductRequest(name, details, taxonomyIds, variants))
         .exchange()
         .returnResult(ProductResponse.class);
   }
 
-  @ServiceConnection static MySQLContainer mySQLContainer = new MySQLContainer("mysql:latest");
+  @ServiceConnection
+  private static final MySQLContainer MYSQL = new MySQLContainer("mysql:latest").withReuse(true);
+
+  static {
+    MYSQL.start();
+  }
 
   @BeforeEach
   public void setUp() {
@@ -79,11 +98,13 @@ public class ProductControllerTest {
     client = RestTestClient.bindTo(mvc).build();
 
     productRepository.deleteAll();
+    taxonomyRepository.deleteAll();
   }
 
   @Test
   void shouldReturnOkWhenProductCreated() {
-    EntityExchangeResult<ProductResponse> result = createProduct("Tenis 41/42", "Adidas");
+    EntityExchangeResult<ProductResponse> result =
+        createProduct("Tenis 41/42", "Adidas", null, List.of());
 
     Integer id = result.getResponseBody().id();
     Product product = productRepository.findById(id).orElseThrow();
@@ -174,7 +195,8 @@ public class ProductControllerTest {
 
   @Test
   void shouldReturnUpdatedProduct() {
-    EntityExchangeResult<ProductResponse> productCreated = createProduct("Tenis 41/42", "Adidas");
+    EntityExchangeResult<ProductResponse> productCreated =
+        createProduct("Tenis 41/42", "Adidas", null, List.of());
 
     Integer id = productCreated.getResponseBody().id();
 
@@ -183,7 +205,7 @@ public class ProductControllerTest {
             .put()
             .uri("/products/" + id)
             .header("Content-Type", "application/json")
-            .body(new ProductRequest("T-shirt M", "Nike", null))
+            .body(new ProductRequest("T-shirt M", "Nike", null, List.of()))
             .exchange()
             .returnResult(ProductResponse.class);
 
@@ -237,7 +259,7 @@ public class ProductControllerTest {
     assertEquals(1, productCreated.getResponseBody().taxonomies().size());
 
     EntityExchangeResult<ProductResponse> updatedProduct =
-        updateProduct(id, "T-shirt M", "Nike", new ArrayList<>());
+        updateProduct(id, "T-shirt M", "Nike", new ArrayList<>(), List.of());
 
     assertEquals(HttpStatus.OK, updatedProduct.getStatus());
     assertEquals(0, updatedProduct.getResponseBody().taxonomies().size());
@@ -255,10 +277,63 @@ public class ProductControllerTest {
     assertEquals(0, productCreated.getResponseBody().taxonomies().size());
 
     EntityExchangeResult<ProductResponse> updatedProduct =
-        updateProduct(id, "Victoria Secrets", "Malevola", List.of(savedTaxonomy.getId()));
+        updateProduct(
+            id, "Victoria Secrets", "Malevola", List.of(savedTaxonomy.getId()), List.of());
 
     assertEquals(HttpStatus.OK, updatedProduct.getStatus());
     assertEquals(1, updatedProduct.getResponseBody().taxonomies().size());
     assertEquals("Nylon", updatedProduct.getResponseBody().taxonomies().iterator().next().name());
+  }
+
+  @Nested
+  class ListVariants {
+    Integer productId;
+    EntityExchangeResult<ProductResponse> productCreated;
+
+    @BeforeEach
+    void setUp() {
+      Taxonomy taxonomy = new Taxonomy();
+      taxonomy.setName("Setin");
+      Taxonomy savedTaxonomy = taxonomyRepository.save(taxonomy);
+
+      List<ProductVariantRequest> variants =
+          List.of(
+              new ProductVariantRequest(21.99, 4, "Black", "Extra Small"),
+              new ProductVariantRequest(11.40, 2, "Red", "Medium"),
+              new ProductVariantRequest(45.89, 11, "Nude", "Small"));
+      productCreated =
+          createProduct("Victoria Secrets", "Lingerie", List.of(savedTaxonomy.getId()), variants);
+      productId = productCreated.getResponseBody().id();
+    }
+
+    @Test
+    void shouldGetAllProductVariants() {
+      List<ProductResponse> response =
+          client
+              .get()
+              .uri("/products")
+              .exchange()
+              .returnResult(new ParameterizedTypeReference<List<ProductResponse>>() {})
+              .getResponseBody();
+
+      List<ProductVariant> variants = productVariantRepository.findAll();
+
+      assertEquals(3, variants.size());
+      assertEquals(variants.size(), response.get(0).productVariants().size());
+    }
+
+    @Test
+    void shouldUpdateVariant() {
+      EntityExchangeResult<ProductResponse> updatedProduct =
+          client
+              .put()
+              .uri("/products/" + productId)
+              .header("Content-Type", "application/json")
+              .body(new ProductRequest("Victoria Secrets", "Lingerie", null, List.of()))
+              .exchange()
+              .returnResult(ProductResponse.class);
+
+      assertEquals(List.of().size(), updatedProduct.getResponseBody().productVariants().size());
+    }
   }
 }
