@@ -1,6 +1,7 @@
 package com.zizzu.taxonomies;
 
 import com.zizzu.products.Product;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -20,6 +21,7 @@ public class Taxonomy {
   @ManyToMany(mappedBy = "taxonomies")
   private Set<Product> products = new HashSet<>();
 
+  @Column(unique = true)
   private String name;
 
   public Integer getId() {

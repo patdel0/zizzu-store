@@ -85,6 +85,17 @@ public class TaxonomyControllerTest {
       assertEquals(HttpStatus.BAD_REQUEST, result.getStatus());
       assertEquals(0, taxonomies.size());
     }
+
+    @Test
+    void cannotCreateTaxonomiesWithSameName() {
+      createTaxonomy("unique-name");
+      EntityExchangeResult<TaxonomyResponse> duplicate = createTaxonomy("unique-name");
+
+      List<Taxonomy> taxonomies = taxonomyRepository.findAll();
+
+      assertEquals(HttpStatus.CONFLICT, duplicate.getStatus());
+      assertEquals(1, taxonomies.size());
+    }
   }
 
   @Nested
@@ -125,8 +136,8 @@ public class TaxonomyControllerTest {
       List<TaxonomyResponse> result = getTaxonomies("page=1&size=10");
 
       assertEquals(10, result.size());
-      assertEquals("Lingerie 11", result.get(0).name());
-      assertEquals("Lingerie 20", result.get(9).name());
+      assertEquals("Lingerie 19", result.get(0).name());
+      assertEquals("Lingerie 27", result.get(9).name());
     }
 
     @Test
@@ -173,6 +184,25 @@ public class TaxonomyControllerTest {
       assertEquals(HttpStatus.OK, updatedTaxonomy.getStatus());
       assertNotEquals(updatedTaxonomy.getResponseBody(), createdTaxonomy.getResponseBody());
       assertEquals("Setin", taxonomy.getName());
+    }
+
+    @Test
+    void cannotUpdateNameToOneAlreadyUsed() {
+      createTaxonomy("tax1");
+      int id = createTaxonomy("tax2").getResponseBody().id();
+      EntityExchangeResult<TaxonomyResponse> updatedResponse =
+          client
+              .put()
+              .uri("/taxonomies/" + id)
+              .header("Content-Type", "application/json")
+              .body(new TaxonomyRequest("tax1"))
+              .exchange()
+              .returnResult(TaxonomyResponse.class);
+
+      List<Taxonomy> taxonomies = taxonomyRepository.findAll();
+
+      assertEquals(HttpStatus.CONFLICT, updatedResponse.getStatus());
+      assertEquals(2, taxonomies.size());
     }
   }
 
