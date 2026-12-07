@@ -27,8 +27,8 @@ public class ProductService {
   }
   public void setVariant(Product product, ProductRequest request) {
     product.getVariants().clear();
-    ProductVariant productVariant = new ProductVariant();
     for (ProductVariantRequest loopVariants : request.variants()){
+    ProductVariant productVariant = new ProductVariant();
     productVariant.setPrice(loopVariants.price());
     productVariant.setQuantity(loopVariants.quantity());
     productVariant.setColor(loopVariants.color());
