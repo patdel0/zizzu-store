@@ -21,6 +21,21 @@ public class ProductService {
   private final ProductRepository productRepository;
   private final TaxonomyRepository taxonomyRepository;
 
+  public void setProduct(Product product, ProductRequest request) {
+    product.setName(request.name());
+    product.setDetails(request.details());
+  }
+  public void setVariant(Product product, ProductRequest request) {
+    product.getVariants().clear();
+    ProductVariant productVariant = new ProductVariant();
+    for (ProductVariantRequest loopVariants : request.variants()){
+    productVariant.setPrice(loopVariants.price());
+    productVariant.setQuantity(loopVariants.quantity());
+    productVariant.setColor(loopVariants.color());
+    productVariant.setSize(loopVariants.size());
+    product.addVariant(productVariant);
+    }
+  }
   /** Inject both Product and Taxonomies repositories to be used on CRUD Operations. */
   public ProductService(
       ProductRepository productRepository, TaxonomyRepository taxonomyRepository) {
@@ -31,16 +46,8 @@ public class ProductService {
   /** Product creation coupled with Variants. */
   public Product create(@Valid @RequestBody ProductRequest request) {
     Product product = new Product();
-    product.setName(request.name());
-    product.setDetails(request.details());
-    for (ProductVariantRequest variantRequest : request.variants()) {
-      ProductVariant variant = new ProductVariant();
-      variant.setPrice(variantRequest.price());
-      variant.setQuantity(variantRequest.quantity());
-      variant.setSize(variantRequest.size());
-      variant.setColor(variantRequest.color());
-      product.addVariant(variant);
-    }
+    setProduct(product, request);
+    setVariant(product, request);
     if (request.taxonomyIds() != null) {
       taxonomyRepository.findAllById(request.taxonomyIds()).forEach(product::addTaxonomy);
     }
