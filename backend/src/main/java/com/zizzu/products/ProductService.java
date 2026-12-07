@@ -21,21 +21,25 @@ public class ProductService {
   private final ProductRepository productRepository;
   private final TaxonomyRepository taxonomyRepository;
 
+  /** Sets the product request to be created. */
   public void setProduct(Product product, ProductRequest request) {
     product.setName(request.name());
     product.setDetails(request.details());
   }
+
+  /** Sets the variants from request, into the Product. */
   public void setVariant(Product product, ProductRequest request) {
     product.getVariants().clear();
-    for (ProductVariantRequest loopVariants : request.variants()){
-    ProductVariant productVariant = new ProductVariant();
-    productVariant.setPrice(loopVariants.price());
-    productVariant.setQuantity(loopVariants.quantity());
-    productVariant.setColor(loopVariants.color());
-    productVariant.setSize(loopVariants.size());
-    product.addVariant(productVariant);
+    for (ProductVariantRequest loopVariants : request.variants()) {
+      ProductVariant productVariant = new ProductVariant();
+      productVariant.setPrice(loopVariants.price());
+      productVariant.setQuantity(loopVariants.quantity());
+      productVariant.setColor(loopVariants.color());
+      productVariant.setSize(loopVariants.size());
+      product.addVariant(productVariant);
     }
   }
+
   /** Inject both Product and Taxonomies repositories to be used on CRUD Operations. */
   public ProductService(
       ProductRepository productRepository, TaxonomyRepository taxonomyRepository) {
@@ -63,17 +67,8 @@ public class ProductService {
     Optional<Product> existing = productRepository.findById(id);
     return existing.map(
         product -> {
-          product.setName(request.name());
-          product.setDetails(request.details());
-          product.getVariants().clear();
-          for (ProductVariantRequest variantRequest : request.variants()) {
-            ProductVariant variant = new ProductVariant();
-            variant.setPrice(variantRequest.price());
-            variant.setQuantity(variantRequest.quantity());
-            variant.setSize(variantRequest.size());
-            variant.setColor(variantRequest.color());
-            product.addVariant(variant);
-          }
+          setProduct(product, request);
+          setVariant(product, request);
           if (request.taxonomyIds() != null) {
             product.getTaxonomies().clear();
             taxonomyRepository.findAllById(request.taxonomyIds()).forEach(product::addTaxonomy);
