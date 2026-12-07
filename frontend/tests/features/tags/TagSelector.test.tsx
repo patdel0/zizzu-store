@@ -90,7 +90,8 @@ describe('TagSelector', () => {
     });
 
     describe('the typed tag does not exist yet', () => {
-      it('adds the newly created tag to the selected list', async () => {
+      const user = userEvent.setup();
+      const createTag = async () => {
         server.use(
           http.post(`${import.meta.env.VITE_API_URL}/taxonomies`, async ({ request }) => {
             const body = await request.json() as { name: string };
@@ -98,7 +99,6 @@ describe('TagSelector', () => {
           }),
         );
 
-        const user = userEvent.setup();
         const textbox = screen.getByRole('textbox');
 
         await user.type(textbox, 'Lingerie');
@@ -106,9 +106,26 @@ describe('TagSelector', () => {
         const addTagButton = await screen.findByRole('button', { name: 'Create tag' });
         await user.click(addTagButton);
 
+      }
+      it('adds the newly created tag to the selected list', async () => {
+        await createTag();
         const selectedTags = within(screen.getByRole('list', { name: 'Selected tags' }));
         const createdTag = await selectedTags.findByText('Lingerie');
         expect(createdTag).toBeInTheDocument();
+      });
+
+      it('clears the input field once created', async () => {
+        await createTag();
+
+        const textbox = screen.getByRole('textbox');
+        expect(textbox).toHaveValue("");
+      });
+
+      it('removes the "Create tag" button on creation', async () => {
+        await createTag();
+
+        const createTagButton = screen.queryByRole('button', { name: 'Create tag' });
+        expect(createTagButton).not.toBeInTheDocument();
       });
     });
   });

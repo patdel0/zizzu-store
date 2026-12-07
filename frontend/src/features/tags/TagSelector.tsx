@@ -23,7 +23,7 @@ export const TagSelector: FC = () => {
           </li>
         ))}
 
-        {!isSearching && <li>
+        {!isSearching && typedValue.length !== 0 && <li>
           <button type="button"
             aria-label="Create tag"
             onClick={createTag}
