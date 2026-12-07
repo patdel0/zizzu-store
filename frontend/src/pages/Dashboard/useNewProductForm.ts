@@ -11,7 +11,7 @@ export const useNewProductForm = (): ProductFormHook => {
   async function handleSubmit(formData: FormData): Promise<void> {
     const data = {
       ...Object.fromEntries(formData),
-      taxonomyIds: formData.getAll('taxonomyIds').map(Number)
+      taxonomyIds: formData.getAll('taxonomyIds').map(Number),
     };
 
     console.log(data);

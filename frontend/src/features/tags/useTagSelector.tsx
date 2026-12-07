@@ -1,4 +1,6 @@
-import { useEffect, useState, type ChangeEvent, type MouseEvent } from "react";
+import { useEffect, useState } from 'react';
+
+import type { ChangeEvent, MouseEvent } from 'react';
 
 export interface Tag {
   id: number;
@@ -10,10 +12,10 @@ export const useTagSelector = () => {
   const [suggestionList, setSuggestionList] = useState<Tag[]>([]);
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
   const [isSearching, setIsSearching] = useState<boolean>(true);
-  const [typedValue, setTypedValue] = useState("");
+  const [typedValue, setTypedValue] = useState('');
 
   useEffect(() => {
-    if (typedValue.length == 0) return setSuggestionList([]);
+    if (typedValue.length == 0) return void setSuggestionList([]);
 
     setIsSearching(true);
     const fetchData = async () => {
@@ -22,13 +24,13 @@ export const useTagSelector = () => {
 
       setSuggestionList(data);
       setIsSearching(false);
-    }
+    };
 
     const timeoutId = setTimeout(fetchData, 300);
 
     return () => {
       clearTimeout(timeoutId);
-    }
+    };
   }, [typedValue]);
 
   const createTag = async () => {
@@ -45,9 +47,9 @@ export const useTagSelector = () => {
     });
     const data = await response.json();
 
-    setSelectedTags(prev => [...prev, data]);
-    setTypedValue("");
-  }
+    setSelectedTags((prev) => [...prev, data]);
+    setTypedValue('');
+  };
 
   const updateTypedValue = (event: ChangeEvent<HTMLInputElement>) => {
     if (event.target == null) {
@@ -55,15 +57,14 @@ export const useTagSelector = () => {
     }
 
     setTypedValue(event.target.value);
-  }
+  };
 
   const hasTag = (list: Tag[], tag: Tag) => list.some((currentTag) => currentTag.id === tag.id);
 
   const selectTag = (tag: Tag) => {
-    setSelectedTags(prev => hasTag(prev, tag) ? prev : [...prev, tag]);
-    setTypedValue("");
-  }
-
+    setSelectedTags((prev) => (hasTag(prev, tag) ? prev : [...prev, tag]));
+    setTypedValue('');
+  };
 
   return {
     createTag,
@@ -74,4 +75,4 @@ export const useTagSelector = () => {
     typedValue,
     updateTypedValue,
   };
-}
+};

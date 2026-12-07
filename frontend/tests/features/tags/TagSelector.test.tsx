@@ -1,4 +1,6 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  render, screen, waitFor, within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 
@@ -57,7 +59,7 @@ describe('TagSelector', () => {
         await user.click(selectedTag);
 
         return selectedTag;
-      }
+      };
 
       it('adds the tag to the selected list', async () => {
         await addNewTag();
@@ -85,7 +87,7 @@ describe('TagSelector', () => {
         await addNewTag();
 
         const textbox = screen.getByRole('textbox');
-        expect(textbox).toHaveValue("");
+        expect(textbox).toHaveValue('');
       });
     });
 
@@ -105,8 +107,7 @@ describe('TagSelector', () => {
 
         const addTagButton = await screen.findByRole('button', { name: 'Create tag' });
         await user.click(addTagButton);
-
-      }
+      };
       it('adds the newly created tag to the selected list', async () => {
         await createTag();
         const selectedTags = within(screen.getByRole('list', { name: 'Selected tags' }));
@@ -118,7 +119,7 @@ describe('TagSelector', () => {
         await createTag();
 
         const textbox = screen.getByRole('textbox');
-        expect(textbox).toHaveValue("");
+        expect(textbox).toHaveValue('');
       });
 
       it('removes the "Create tag" button on creation', async () => {

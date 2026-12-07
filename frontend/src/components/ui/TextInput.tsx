@@ -7,9 +7,11 @@ interface TextInputProps {
   placeholder?: string;
 }
 
-export const TextInput: FC<TextInputProps> = ({ children, required, name, placeholder }) => (
+export const TextInput: FC<TextInputProps> = ({
+  children, required, name, placeholder,
+}) => (
   <label htmlFor={name}>
     <span>{children}</span>
-    <input required={required} id={name} name={name} placeholder={placeholder} type="text" />
+    <input id={name} name={name} placeholder={placeholder} required={required} type="text" />
   </label>
 );

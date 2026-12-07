@@ -1,6 +1,6 @@
-import { type FC } from "react";
+import { useTagSelector } from './useTagSelector';
 
-import { useTagSelector } from "./useTagSelector";
+import type { FC } from 'react';
 
 export const TagSelector: FC = () => {
   const {
@@ -15,30 +15,37 @@ export const TagSelector: FC = () => {
 
   return (
     <div>
-      <input type="text" onChange={updateTypedValue} value={typedValue} />
+      <input onChange={updateTypedValue} type="text" value={typedValue} />
       <ol aria-label="Tag suggestions">
         {suggestionList.map((tag) => (
           <li>
-            <button type="button" onClick={() => selectTag(tag)} key={tag.id}>{tag.name}</button>
+            <button key={tag.id} onClick={() => selectTag(tag)} type="button">{tag.name}</button>
           </li>
         ))}
 
-        {!isSearching && typedValue.length !== 0 && <li>
-          <button type="button"
+        {!isSearching && typedValue.length !== 0 && (
+        <li>
+          <button
             aria-label="Create tag"
             onClick={createTag}
-          >Create "{typedValue}" tag</button>
-        </li>}
+            type="button"
+          >
+            Create "
+            {typedValue}
+            " tag
+          </button>
+        </li>
+        )}
       </ol>
 
       <ul aria-label="Selected tags">
-        {selectedTags.map(tag =>
+        {selectedTags.map((tag) => (
           <li key={tag.id}>
-            <input type="hidden" value={tag.id} name="taxonomyIds" />
+            <input name="taxonomyIds" type="hidden" value={tag.id} />
             {tag.name}
           </li>
-        )}
+        ))}
       </ul>
     </div>
-  )
+  );
 };
