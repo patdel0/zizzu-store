@@ -17,6 +17,7 @@ export const NewProduct: FC = () => {
           <TextInput name="name" required>Product name</TextInput>
           <TextInput name="details" required>Description</TextInput>
         </div>
+        <h2>Tags</h2>
         <TagSelector />
         <Button type="submit">Create product</Button>
       </form>
