@@ -15,7 +15,7 @@ export const TagSelector: FC = () => {
 
   return (
     <div>
-      <input type="text" onChange={updateTypedValue} />
+      <input type="text" onChange={updateTypedValue} value={typedValue} />
       <ol aria-label="Tag suggestions">
         {suggestionList.map((tag) => (
           <li>

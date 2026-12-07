@@ -46,16 +46,21 @@ describe('TagSelector', () => {
 
   describe('feature: add tags', () => {
     describe('the typed tag exists in suggestion list', () => {
-      it('adds the tag to the selected list', async () => {
-        const user = userEvent.setup();
+      const user = userEvent.setup();
+      const addNewTag = async () => {
         const textbox = screen.getByRole('textbox');
         const suggestions = within(screen.getByRole('list', { name: 'Tag suggestions' }));
-
 
         await user.type(textbox, 'Lin');
 
         const selectedTag = await suggestions.findByText('lin0');
         await user.click(selectedTag);
+
+        return selectedTag;
+      }
+
+      it('adds the tag to the selected list', async () => {
+        await addNewTag();
 
         const selectedTags = within(screen.getByRole('list', { name: 'Selected tags' }));
         const addedTag = await selectedTags.findByText('lin0');
@@ -63,14 +68,7 @@ describe('TagSelector', () => {
       });
 
       it('does not add the same tag if already in selected list', async () => {
-        const user = userEvent.setup();
-        const textbox = screen.getByRole('textbox');
-        const suggestions = within(screen.getByRole('list', { name: 'Tag suggestions' }));
-
-        await user.type(textbox, 'Lin');
-
-        const selectedTag = await suggestions.findByText('lin0');
-        await user.click(selectedTag);
+        const selectedTag = await addNewTag();
 
         const selectedTags = within(screen.getByRole('list', { name: 'Selected tags' }));
         const selectedTagsBefore = selectedTags.getAllByRole('listitem').length;
@@ -81,6 +79,13 @@ describe('TagSelector', () => {
         await user.click(selectedTag);
         const selectedTagsAfter = selectedTags.getAllByRole('listitem').length;
         expect(selectedTagsAfter).toBe(1);
+      });
+
+      it('clears the input field once added', async () => {
+        await addNewTag();
+
+        const textbox = screen.getByRole('textbox');
+        expect(textbox).toHaveValue("");
       });
     });
 
