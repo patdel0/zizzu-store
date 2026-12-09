@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react';
 
-import type { ChangeEvent, MouseEvent } from 'react';
+import type { ChangeEvent } from 'react';
 
 export interface Tag {
   id: number;
   name: string;
 }
 
-export const useTagSelector = () => {
+export interface TagSelectorState {
+  createTag: () => Promise<void>;
+  isSearching: boolean;
+  selectTag: () => void;
+  selectedTags: Tag[];
+  suggestionList: Tag[];
+  typedValue: string;
+  updateTypedValue: void;
+}
+
+export const useTagSelector = (): TagSelectorState => {
   const SUGGESTION_COUNT = 3;
   const [suggestionList, setSuggestionList] = useState<Tag[]>([]);
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);

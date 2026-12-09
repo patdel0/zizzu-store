@@ -8,7 +8,7 @@ interface TextInputProps {
 }
 
 export const TextInput: FC<TextInputProps> = ({
-  children, required, name, placeholder,
+  children, required = false, name, placeholder = '',
 }) => (
   <label htmlFor={name}>
     <span>{children}</span>

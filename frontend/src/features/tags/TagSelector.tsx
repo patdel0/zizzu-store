@@ -18,23 +18,21 @@ export const TagSelector: FC = () => {
       <input onChange={updateTypedValue} type="text" value={typedValue} />
       <ol aria-label="Tag suggestions">
         {suggestionList.map((tag) => (
-          <li>
-            <button key={tag.id} onClick={() => selectTag(tag)} type="button">{tag.name}</button>
+          <li key={tag.id}>
+            <button onClick={() => selectTag(tag)} type="button">{tag.name}</button>
           </li>
         ))}
 
         {!isSearching && typedValue.length !== 0 && (
-        <li>
-          <button
-            aria-label="Create tag"
-            onClick={createTag}
-            type="button"
-          >
-            Create "
-            {typedValue}
-            " tag
-          </button>
-        </li>
+          <li>
+            <button
+              aria-label="Create tag"
+              onClick={createTag}
+              type="button"
+            >
+              {`Create "${typedValue}" tag`}
+            </button>
+          </li>
         )}
       </ol>
 
