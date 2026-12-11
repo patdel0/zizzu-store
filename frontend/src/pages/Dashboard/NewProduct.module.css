@@ -1,0 +1,102 @@
+.page {
+  container-type: inline-size;
+  padding: clamp(16px, 4vw, 32px);
+  background: var(--color-zz-sunk);
+  color: var(--color-zz-ink);
+  color-scheme: light;
+  font-family: Inter, var(--sans);
+  text-align: start;
+}
+
+.page .title {
+  margin: 0 0 24px;
+  color: inherit;
+  font-family: inherit;
+  font-size: clamp(18px, 2.5vw, 24px);
+  letter-spacing: normal;
+  line-height: 1.2;
+}
+
+.form,
+.panels,
+.panel {
+  display: grid;
+  gap: 16px;
+}
+
+.panel {
+  min-width: 0;
+  padding: clamp(16px, 4vw, 32px);
+  border: 1px solid var(--color-zz-line);
+  border-radius: 4px;
+  background: white;
+}
+
+.panelHeader {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-zz-line);
+}
+
+.panelHeader .sectionTitle {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: 18px;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.hint,
+.status {
+  color: var(--color-zz-muted);
+  font-size: 12px;
+}
+
+.status {
+  margin-bottom: 16px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px clamp(16px, 4vw, 32px);
+  background: var(--color-zz-ink);
+}
+
+.submit {
+  min-height: 32px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-zz-accent);
+  color: var(--color-zz-ink);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.125em;
+  text-transform: uppercase;
+}
+
+.submit:hover {
+  background: var(--color-zz-accent-hover);
+}
+
+.submit:focus-visible {
+  outline: 2px solid var(--color-zz-accent-tint);
+  outline-offset: 2px;
+}
+
+@container (min-width: 48rem) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    align-items: start;
+    gap: 24px;
+  }
+
+  .panel {
+    gap: 24px;
+  }
+}

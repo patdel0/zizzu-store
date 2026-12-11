@@ -1,17 +1,14 @@
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
-/* shortcut: preflight is skipped, its `*, { border: 0 solid; margin: 0 }` reset
-   would strip the browser chrome components/ui/TextInput and Button still rely
-   on. Turn it on once every input/button carries its own border, background and font. */
+@import "tailwindcss";
 
 @theme {
   /* Zizzu design tokens — primitives, the only literal colours in the system */
-  --color-zz-paper: #ffffff;
   --color-zz-sunk: #f1ece6;
   --color-zz-line: #e0dcd5;
   --color-zz-ink: #231f20;
   --color-zz-muted: #68645e;
+  --color-zz-field-line: #847f7a;
   --color-zz-accent: #ff7239;
+  --color-zz-accent-hover: #ea6228;
   --color-zz-accent-ink: #c44400;
   --color-zz-accent-tint: #ffded1;
 }

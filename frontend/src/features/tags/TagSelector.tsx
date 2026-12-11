@@ -1,6 +1,8 @@
-import { type FC } from "react";
+import styles from './TagSelector.module.css';
+import { useTagSelector } from './useTagSelector';
+import inputStyles from '../../components/ui/TextInput.module.css';
 
-import { useTagSelector } from "./useTagSelector";
+import type { FC } from 'react';
 
 export const TagSelector: FC = () => {
   const {
@@ -14,31 +16,55 @@ export const TagSelector: FC = () => {
   } = useTagSelector();
 
   return (
-    <div>
-      <input type="text" onChange={updateTypedValue} />
-      <ol aria-label="Tag suggestions">
-        {suggestionList.map((tag) => (
-          <li>
-            <button type="button" onClick={() => selectTag(tag)} key={tag.id}>{tag.name}</button>
-          </li>
-        ))}
+    <div className="flex flex-col gap-3 text-left text-sm">
+      <div className="relative">
+        <input
+          aria-label="Add tag"
+          className={inputStyles.input}
+          onChange={updateTypedValue}
+          placeholder="Search or create a tag"
+          type="text"
+        />
 
-        {!isSearching && <li>
-          <button type="button"
-            aria-label="Create tag"
-            onClick={createTag}
-          >Create "{typedValue}" tag</button>
-        </li>}
-      </ol>
+        <ol
+          aria-label="Tag suggestions"
+          className={styles.suggestions}
+        >
+          {suggestionList.map((tag) => (
+            <li key={tag.id}>
+              <button
+                className={styles.suggestionButton}
+                onClick={() => selectTag(tag)}
+                type="button"
+              >
+                {tag.name}
+              </button>
+            </li>
+          ))}
 
-      <ul aria-label="Selected tags">
-        {selectedTags.map(tag =>
-          <li key={tag.id}>
-            <input type="hidden" value={tag.id} name="taxonomyIds" />
+          {!isSearching && (
+            <li>
+              <button
+                aria-label="Create tag"
+                className={styles.createButton}
+                onClick={createTag}
+                type="button"
+              >
+                {`Create "${typedValue}" tag`}
+              </button>
+            </li>
+          )}
+        </ol>
+      </div>
+
+      <ul aria-label="Selected tags" className="flex flex-wrap gap-2">
+        {selectedTags.map((tag) => (
+          <li key={tag.id} className={styles.selectedTag}>
+            <input name="taxonomyIds" type="hidden" value={tag.id} />
             {tag.name}
           </li>
-        )}
+        ))}
       </ul>
     </div>
-  )
+  );
 };

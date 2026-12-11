@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type MouseEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 
 export interface Tag {
   id: number;
